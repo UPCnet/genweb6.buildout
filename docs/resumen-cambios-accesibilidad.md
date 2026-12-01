@@ -169,4 +169,33 @@ Ninguna de estas correcciones cambia lo que se ve en pantalla. Solo mejoran lo q
 
 ---
 
+## 8. Serveis TIC y Mercat de TFE (diciembre de 2026)
+
+**Serveis TIC** (cercador de servicios y páginas de cada servicio)
+- La página del cercador vuelve a tener un título principal para el lector de pantalla. Visualmente sigue oculto.
+- El número de resultados de cada filtro se lee mejor, porque el gris es más oscuro. *Cambio visible.*
+- Los nombres de los servicios (populares y resultados) y «Resultats» se leen como títulos, así que se puede saltar de uno a otro.
+- Las imágenes de las tarjetas ya no repiten el nombre del servicio.
+- Los submenús del menú de cada servicio se pueden abrir con el teclado. Antes solo se abrían con el ratón.
+- Indicadores y notificaciones:
+  - los títulos tienen el nivel correcto;
+  - las fechas son legibles para las máquinas;
+  - «Actualitzat el», «Freqüència d'actualització» y los avisos de lista vacía salen en el idioma de la página (antes, en inglés o siempre en catalán).
+
+**Mercat de TFE**
+- Buscador de ofertas:
+  - todos los campos tienen nombre (antes ninguno estaba bien asociado a su etiqueta);
+  - los grupos «Idioma» y «Paraules clau» también tienen nombre;
+  - las palabras clave sin marcar tienen más contraste. *Cambio visible, muy ligero.*
+- Los botones de editar y de información de una solicitud tienen nombre, y el de información ahora se puede usar con el teclado.
+- El botón «Mostra/Amaga cercador» funciona también con la barra espaciadora.
+- Al crear o editar una oferta, el botón para añadir el profesor o el codirector desde el buscador se puede usar con el teclado. Antes solo funcionaba con el ratón, y el campo no se podía rellenar de otra manera.
+- El mensaje de error del buscador de profesores es de un rojo más oscuro, que se lee bien. *Cambio visible.*
+- Utilidades de administración:
+  - todos los campos tienen nombre;
+  - las tres páginas que no tenían título ahora lo tienen. *Cambio visible.*
+  - las cifras de las estadísticas se pueden activar con el teclado.
+
+---
+
 Todos los cambios se han probado en un web de prueba, comparando página a página la versión anterior con la nueva para confirmar que no se ha roto nada.

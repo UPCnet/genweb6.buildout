@@ -1,4 +1,4 @@
-# Plan de accesibilidad: templates de genweb6.core, genweb6.upc y genweb6.theme
+# Plan de accesibilidad: templates de genweb6.core, genweb6.upc, genweb6.theme, genweb6.serveistic y genweb6.tfemarket
 
 Fecha: 2026-11-23 (rev. 3: auditado por el agente `accessibility` del harness en modo A, veredicto `CHANGES_REQUESTED`; cambios aplicados en esta revisión)
 Referencia: **WCAG 2.2 nivel AA** (UNE-EN 301 549), objetivo del harness. Los criterios AAA solo como buena práctica.
@@ -8,6 +8,8 @@ Reglas aplicadas: `.agents/skills/accessibility/references/mandatory-accessibili
 
 - **genweb6.core**: 131 `.pt` (`templates/`, `browser/`, `portlets/`, `tiles/`, `content/`, `widgets/`, `controlpanels/`, `cas/`).
 - **genweb6.upc**: 10 `.pt`.
+- **genweb6.serveistic** (añadido el 2026-12-01): 19 `.pt` (5 overrides jbot de eea.facetednavigation), 2 JS y 3 SCSS propios. Detalle en §3.8.
+- **genweb6.tfemarket** (añadido el 2026-12-01): 18 `.pt` (la vista pública del mercado, widgets de edición y utilidades de administración), JS y SCSS propios. Detalle en §3.9.
 - **genweb6.theme**: no tiene `.pt`. Se revisan los SCSS y los JS fuente (`js/main`) solo para problemas globales: foco, contraste, animaciones, ARIA generado por JS.
 - Revisión estática, leyendo cada fichero entero y comparando los overrides de `templates/` con el original de Plone en `eggs/` para distinguir lo que es de Genweb de lo heredado de core (marcado **(core)**). No se ha probado en navegador ni con lector de pantalla: lo que necesita comprobación visual o funcional se marca **(a verificar)**.
 - La verificación de titulares y landmarks se hace sobre el **HTML renderizado por Diazo**, no solo sobre los `.pt`. `rules.xml` reescribe el marcado (p. ej. l.104-108 convierte la cabecera de los portlets del pie en `<h2>` y pierde el enlace).
@@ -131,6 +133,18 @@ Todos los listados. Exponer la fecha ISO en los dicts de los `.py` (`multiviewco
 - **Reducción de movimiento:** por JS (`matchMedia('(prefers-reduced-motion: reduce)')` → no iniciar `cycle`), no solo por CSS.
 - **Imágenes:** con caption, `alt python:obj['image_caption'] or ''` (y `aria-hidden` solo si queda vacío). Sin caption, decorativa (P1) si el título ya es texto.
 
+### P16–P24. Patrones nuevos de serveistic y tfemarket (2026-12-01)
+
+- **P16. `label for` que no coincide con el `id`.** El label existe, pero no está asociado, como en `for="title"` frente a `id="searchTitle"`. Hay que comprobar los pares `for`/`id`, no solo que haya `<label>`.
+- **P17. Clases `bg-*`/`text-*` con `!important` sobre `.btn`/`.btn-check`.** Anulan el fondo de `:checked`/`:hover`, así que el estado no se ve y el contraste cae.
+- **P18. Control «buscar y seleccionar» hecho con `<a onclick>` sin `href` y campo `readonly`.** La única forma de rellenar el campo no se puede usar con teclado.
+- **P19. Modal con `aria-labelledby` copiado de un ejemplo** (`loginModalLabel`, que no existe) y `data-bs-keyboard="false"`.
+- **P20. Vistas que rellenan `fill-slot="content"` sin `h1`.**
+- **P21. Mejoras de JS limitadas por selector.** El markup de `build_tree` de core se reutiliza fuera de `#portal-navbar` (la nav del servei), pero `menu_accessibility.js` solo actúa sobre `#portal-navbar`. Al corregir el JS de core, hay que buscar las demás copias.
+- **P22. Tarjeta entera dentro de un `<a>`** (variante de P2). El nombre del enlace junta alt, título y descripción. Solución: imagen decorativa, título como titular y, a ser posible, `stretched-link` en el titular.
+- **P23. `<legend>` fuera de `<fieldset>` en overrides jbot.** Al rehacer el widget como *card* se pierde el grupo.
+- **P24. `i18n:domain` reasignado dentro de una macro.** Los msgids caen en un dominio sin traducción, y el texto sale en otro idioma sin `lang` (3.1.2). Variante: `<time datetime>` con un valor que no es ISO.
+
 ## 2. Plan por fases
 
 Cada fila es una *feature* del harness, con `progress/features/<id>-<nombre>/`. En `acceptance` se indican los hallazgos que cierra y los pasos M-n de §5.
@@ -148,6 +162,8 @@ Cada fila es una *feature* del harness, con `progress/features/<id>-<nombre>/`. 
 | A11Y-09 | a11y-core-portlets | genweb6-core | Portlets: calendario, esdeveniments, collection, rss, static, banners, navigation, news | A11Y-07 |
 | A11Y-10 | a11y-core-formularios-ajax | genweb6-core | widget.pt y macros de z3c.form (P7 + error-handling), live regions (P11), babel_edit, socialtools | A11Y-05 |
 | A11Y-11a/b/c | a11y-menores-i18n | core / upc / theme (una por paquete) | P5, P6, P12, P13, P14 y MINOR de administración | resto |
+| A11Y-12 | a11y-serveistic | genweb6-serveistic | §3.8: h1 del cercador, contraste del recuento, titulares de resultados, populares e indicadores, nav del servei con teclado (depende del disclosure de core), banners como core, i18n de las macros | A11Y-05 |
+| A11Y-13 | a11y-tfemarket | genweb6-tfemarket | §3.9: labels del buscador del mercado, botones `<a>` → `<button>` (info, añadir profesor/codirector), color de error, píldoras de keywords, labels y `h1` de las utilidades | A11Y-01 |
 
 **Orden recomendado:** A11Y-01, 02 y 04 en paralelo (todos los CRITICAL); después 05 → 06 y 07 → 08, 09; después 03 y 10; al final, 11.
 
@@ -434,6 +450,236 @@ La rev. 1 no cubría los criterios nuevos de 2.2 ni algunas reglas obligatorias 
   - [MODERATE] (a verificar) Modales: el modal del login (`pat-plone-modal`, `portlets/login/login.pt:17-18`) no está verificado (focus trap, Escape, retorno del foco). Bootstrap (packet) y el offcanvas móvil lo cumplen de serie. Al modal de packet le falta el título como `h2 class="h5"` y la i18n del botón de cierre.
   - [INFO] 1.4.4: `body { font-size: 18px !important }` no bloquea el zoom. 2.1.4: `accesskey` necesita modificador; no hay atajos de una tecla. 3.2.3/3.2.4: sin incidencias (salvo el doble `render_globalnav`, ya anotado). 3.1.2: el selector de idioma pone `lang` en cada opción; los `lang` de `<html>` en templates con macro o tiles se descartan al renderizar.
   - [INFO] Dropdown del header (`_header.scss:201`): contiene enlaces enfocables, así que el scroll interno no necesita `tabindex`.
+
+### 3.8 genweb6.serveistic
+
+> **Estado (2026-12-01):** aplicados los CRITICAL, los SERIOUS y los fáciles sin impacto visual; ver §7.14. Siguen pendientes los cambios de comportamiento: toggle de filtros a `<button>`, región `role="status"` de Faceted, `setInterval` de `#popular`, `<nav>` alrededor de la nav del servei, `stretched-link`, `:focus-visible` en tarjetas y `tabindex` del área con scroll. También el XSS de `notificaciotic.pt`.
+
+Rutas relativas a `src/genweb6/serveistic/`. Líneas del 2026-12-01. Los overrides jbot de `templates/` se han comparado con eea.facetednavigation 16.0a1, y lo heredado va marcado **(eea)**. Comprobado en parte en la instancia local (`/278/serveis-tic/ca` y `/ca/atic`). `indicadors_list` depende del WS y solo se ha revisado en estático.
+
+**Recuento:**
+
+| Severidad | Total | Detalle |
+|---|---|---|
+| CRITICAL | 2 | 1 a verificar |
+| SERIOUS | 5 | |
+| MODERATE | 10 | 2 de eea |
+| MINOR | 18 | 1 de eea, 1 de core, 1 de admin |
+| INFO | 4 | |
+
+#### Cercador (vista faceted de la raíz de idioma)
+
+**theme/scss/_homepage.scss**
+- [SERIOUS] l.5-9: `#content > header > h1 { display: none }` en `template-facetednavigation_view` deja la página sin h1. El hero pinta el título del sitio como `div.h1`. Propuesta: ocultar el h1 con `visually-hidden` en lugar de `display: none` (el breadcrumb y `#social_tags` siguen ocultos).
+- [CRITICAL] l.88-94: el recuento de cada filtro (`input + label span`, que añade `eea/widgets/checkbox/view.js:275`) usa `var(--bs-gray-500)`, 2,07:1 sobre blanco. Propuesta: `#5c636a` (6,09:1), como `_calendar.scss` del theme.
+- [MINOR] l.97-100: `.card-body` con `max-height: 400px; overflow-x: auto` es un área con scroll sin `tabindex="0"`. Los checkboxes de dentro reciben el foco, así que con teclado se puede desplazar; se anota por la regla obligatoria 2.1.1. Propuesta: `tabindex="0"` + `role="group"` con nombre, o subir el `max-height`.
+- [MINOR] l.107-123: la tarjeta `.preview-item` solo se realza con `:hover`. Propuesta: el mismo `box-shadow` con `:focus-visible` (a verificar con el contorno global de `_focus.scss` en un `<a>` que envuelve un bloque).
+
+**browser/views_templates/faceted_container/faceted_container.pt**
+- [SERIOUS] l.81-82: el título de cada servei popular es `<p class="h5">`, sin titular bajo el `h2` «Serveis més populars» (l.31) (P3). Propuesta: `<h3 class="h5 card-title text-dark">`.
+- [MODERATE] l.39-91 (imagen en l.50-53, 59-62 y 68-71): la tarjeta entera es un `<a>`, y la imagen tiene `alt=title` y `title=description`. El nombre del enlace queda «Atenea Atenea Accedeix a…» (P1, P14, P22). Propuesta: `alt=""` + `aria-hidden="true"` y sin `title`. Mejor: enlace solo en el `h3` con `stretched-link`.
+- [INFO] l.4-5: el `lang="en-US"` del `<html>` no se aplica, porque `main_template` lo sustituye (en local sale `lang="ca"`).
+
+**browser/views_templates/faceted_container/faceted_container.js**
+- [MINOR] l.24-38: un `setInterval` de 250 ms oculta y muestra `#popular` según la URL. Si el foco estaba dentro, se pierde, y el cambio no se anuncia. Propuesta: escuchar el evento de consulta de Faceted en vez de sondear y, si el foco estaba en `#popular`, llevarlo a la región de resultados.
+
+**templates/eea.facetednavigation.browser.template.widgets.pt**
+- [MODERATE] l.39-47: «Filtra els resultats» es un `<a href="#collapseFilters" role="button">` y el Espacio no lo activa (P10). Propuesta: `<button type="button" class="btn btn-link p-0 collapsed text-decoration-none" data-bs-target="#collapseFilters" …>`, manteniendo el `id` (lo usa `_homepage.scss:45`).
+- [MINOR] l.45: chevron sin `aria-hidden` (P6).
+- [MODERATE] **(eea)** l.58: `#faceted-results` se sustituye por AJAX en cada filtro sin anunciarse (P11); eea no tiene ninguna región `aria-live`. Propuesta: una región `role="status"` vacía antes de la macro `results`, que se rellena con «N resultats» al terminar la consulta.
+
+**templates/eea.facetednavigation.views.preview-items.pt**
+- [SERIOUS] l.26-28: «Resultats:» es un `<p><strong>`, no un titular (P3). Propuesta: `<h2 class="fs-6 fw-bold">Resultats</h2>` (o la clase que mantenga el aspecto) e ítems en `h3`.
+- [INFO] l.5: el `lang="en"` no se aplica (como en `faceted_container.pt`).
+
+**browser/views_templates/preview-item.pt** (`@@faceted-serveistic-preview-brain`)
+- [SERIOUS] l.27-28: título del ítem en `<p class="h5">` (P3). Propuesta: `<h3 class="h5 card-title text-dark">`.
+- [MODERATE] l.7-47: la tarjeta entera está dentro del `<a>`. La imagen sale de `image_scale.tag()` (`browser/views.py:84,86`) con `alt=title` y `title=title`; la imagen por defecto (l.18-21), con `alt=title` y `title=description`. En los dos casos el nombre repite el título (P1, P14, P22). Propuesta: `image_scale.tag(..., alt='', title=None, **{'aria-hidden': 'true'})` en `views.py`, y en l.18-21 `alt=""`, `aria-hidden="true"` y sin `title`.
+
+**templates/eea.facetednavigation.widgets.checkbox.widget.pt**
+- [MODERATE] l.34-41: el override quita el `<fieldset>` de eea y deja un `<legend>` suelto dentro de `card-header`. El grupo de checkboxes se queda sin nombre y el HTML no es válido (P7, P23). Propuesta mínima: `id` en el legend y `role="group" aria-labelledby` en el contenedor del widget.
+- [MODERATE] **(eea)** l.53-64: con `operator_visible`, `<label for="$wid-operator">` apunta a un id inexistente y el conmutador any/all es un `<a href="#…">` (P7, P10). No está activo en local.
+- [MINOR] **(eea)** l.86, 91: `title` igual al texto del label (P14).
+
+**templates/eea.facetednavigation.widgets.text.widget.pt** y **…autocomplete.widget.pt**
+- [MINOR] text l.18-19 y autocomplete l.27-28: el `legend` pasa a `d-none`, cosa que eea no hace, y el grupo de radios «all items / in current results» se queda sin nombre. Propuesta: `visually-hidden` (P9).
+- [MINOR] text l.21 y autocomplete l.30: `<form id="cercadorServeistic">` fijo, que se repetiría con dos widgets (P8). Ningún CSS ni JS lo usa. Propuesta: quitarlo.
+
+#### Servei (hero, portlets y vistas)
+
+**browser/viewlets_templates/hero.pt**
+- [CRITICAL] **(a verificar)** l.59-65 + `theme/scss/_hero.scss` l.71-134: los submenús de `#portal-serveinav` salen de `build_tree` de core (checkbox `.opener` con `display:none` y `<label role="button">` sin `tabindex`) y solo se abren con `:hover`. `menu_accessibility.js` solo actúa sobre `#portal-navbar`, así que los subenlaces no se alcanzan con teclado (2.1.1, P21).
+  - Mitigación: el enlace padre lleva a la página de la sección.
+  - Propuesta: cuando core cambie el opener por un botón *disclosure* (§3.6), incluir `#portal-serveinav` en el selector del JS y añadir `.keyboard-open > ul` / `:focus-within > ul` en `_hero.scss`.
+- [MODERATE] l.59-65: la nav del servei es un `ul` sin `<nav>`. Propuesta: `<nav aria-label="Menú del servei">` con un msgid nuevo; el `nav` pasa a ser el elemento flex (aspecto a verificar).
+- [MINOR] **(core)** `.current` sin `aria-current` y con `aria-haspopup` en los ítems de la nav del servei (P9). Se resuelve con §3.6.
+- [MINOR] l.17-22: la imagen del hero tiene `alt` y `title` con el título del servei, que es justo el h1 de debajo (P1, P14). Propuesta: `alt=""`, `aria-hidden="true"` y sin `title`.
+
+**browser/macros/indicador.pt** (portlet Indicadors y vista `indicadors_list`)
+- [SERIOUS] l.13-14 y l.25: el nombre de cada indicador es un `<p>`, y las categorías son `h2`, también dentro del portlet, cuyo título ya es `h2` (P3).
+  - Propuesta para la vista: indicador en `h2` y categorías en `h3`.
+  - Propuesta para el portlet: `h3`/`h4`, con una variable `in_portlet`.
+- [MODERATE] l.7, 63, 72, 82 y 98-99: `i18n:domain="plone"` en la macro, así que `updated_on`, `update_frequency` y `updated_now` no se traducen. «Updated on / Update frequency / Updated now» sale en inglés en páginas ca/es sin `lang` (3.1.2, P24). Lo mismo pasa con «No hi ha cap indicador…» en es/en. Propuesta: dominio `genweb6.serveistic` y msgids en los `.po`.
+- [MODERATE] l.26 y 55: el `id` del `h2` es el `category_id`, sin prefijo del indicador. Se repite si dos indicadores comparten categoría, y el `aria-labelledby` apunta al primero (P8). Propuesta: `${indicador_id}-${category_id}-header`.
+- [MINOR] l.33: `<p>` dentro de `<button>`. Propuesta: `<span class="d-flex mb-0">`.
+- [MINOR] l.35: icono sin `aria-hidden` (P6).
+- [MINOR] l.65-66: `datetime` = «dd/mm/AAAA HH:MM» (`data_access/indicadors.py:119-120`), que no es un valor válido (P12). Propuesta: exponer la fecha en ISO.
+- [MINOR] l.53-55: `aria-labelledby` en un `div` genérico (nombre prohibido en ARIA 1.2). Propuesta: `role="region"`.
+
+**browser/macros/notificacio.pt** (portlet y vista `notificacions_list`)
+- [MINOR] l.27-30: `<time>` sin `datetime` (P12); `data_access/notificacio.py:35,52` tiene `effective`.
+- [MINOR] l.11 y 38-39: dominio `plone`. «No hi ha notificacions» no tiene msgid y sale en catalán en es/en (P24).
+
+**portlets/indicadors/indicadors.pt** y **portlets/notificacions/notificacions.pt**
+- [MINOR] l.5-6 (los dos): `h2` con `i18n:domain="genweb"`, donde «Indicadors» y «Notificacions» no existen; en `genweb6.serveistic` sí. Propuesta: quitar el `i18n:domain="genweb"`.
+
+**portlets/bannersportlet/bannersportlet.pt**
+- [MODERATE] l.6-9: `id="baners"` fijo y `aria-labelledby="titol-baners"` a un id inexistente. Puede haber dos portlets (Local y Global) en la misma página (P8). `IBannersPortlet` no tiene `header`, así que el `role="complementary"` queda sin nombre. Propuesta: alinearlo con `genweb6.core/portlets/banners/banners.pt` (§7.13). El CSS del theme ya va por `.portlet-baners`.
+
+**portlets/manage_portlets/templates/manage_portlets_fallback_serveitic.pt**: [MINOR, admin] l.7: `span.icon-cog` sin `aria-hidden` (P6).
+
+**theme/scss/_hero.scss**: [INFO] l.21-37: el selector `h2` no coincide con el título del servei (`h1.h2` / `a.h2`), y en l.31 pone `var(---bs-black)`, con tres guiones. Hay que tenerlo en cuenta al tocar los titulares.
+
+**browser/views_templates/problemes.pt**: [INFO] no está registrada en ningún zcml (plantilla muerta). Propuesta: borrarla.
+
+**Fuera de accesibilidad:** `content/notificaciotic/notificaciotic.pt` l.27 pinta `context/cos/raw` con `structure`, sin pasar por `output` (`safe_html`). Es un riesgo de XSS si un editor pega HTML. Propuesta: `context/cos/output`.
+
+**Sin incidencias:**
+- `content/serveitic/serveitic.pt`: el h1 lo pinta el hero con `is_title_servei_h1`.
+- `content/notificaciotic/notificaciotic.pt`, salvo el XSS de arriba.
+- `browser/views_templates/indicadors.pt` y `notificacions.pt`: lo pendiente está en sus macros.
+- `faceted_container_filters.js` y `theme/scss/_content_serveitic.scss`.
+
+---
+
+### 3.9 genweb6.tfemarket
+
+> **Estado (2026-12-01):** aplicados los CRITICAL, los SERIOUS y los fáciles sin impacto visual; ver §7.14.
+> - **Corrección:** el CRITICAL de las píldoras con `bg-light` era un falso positivo, porque el estado marcado y el hover se ven bien (blanco sobre #6c757d). El problema real era el texto gris sin marcar sobre #f8f9fa (4,45:1), ya corregido.
+> - **La instancia local sí tiene un mercado** (`/185/eseiaat/ca/curs-actual/treballs-fi-estudis/ofertes-treballs-fi-destudis`, unas 600 ofertas) y se ha usado para probar.
+> - **Pendiente:**
+>   - Intro en el buscador de los modales;
+>   - Escape en los modales (`data-bs-keyboard="false"`);
+>   - `role="status"` de resultados;
+>   - foco y movimiento reducido al abrir `?offer=`;
+>   - desplegable de estado con prefijo;
+>   - `<time datetime>`;
+>   - `p`/`div` dentro del botón del acordeón;
+>   - `td.d-flex`;
+>   - «Request the offer» duplicado;
+>   - indicador visible de campo obligatorio.
+> - **Fallo funcional (no de accesibilidad) confirmado:** en estadísticas, con más de un mercado, el clic en una celda llama a `.dialog()` de jQuery UI, que no se carga (`$(...).dialog is not a function`), así que no hace nada.
+
+Rutas relativas a `src/genweb6/tfemarket/`. Líneas del 2026-12-01. Revisión solo estática: la instancia local no tiene ningún `genweb.tfemarket.market`.
+
+**Recuento:**
+
+| Severidad | Total | Detalle |
+|---|---|---|
+| CRITICAL | 19 | 9 de admin, 1 a verificar |
+| SERIOUS | 4 | 3 de admin |
+| MODERATE | 11 | |
+| MINOR | 27 | |
+| INFO | 3 | |
+
+#### Público (estudiantes y profesores): `content/market/`
+
+**content/market/market.pt**
+- [CRITICAL] l.245-246, 251-252, 262-263, 277-278, 289-290, 301-302, 315-316, 327-328, 338-339: ningún `label for` del buscador coincide con el `id` de su control. Por ejemplo, `for="title"` frente a `id="searchTitle"`; lo mismo con degree, topic, teacher, departament, type, company, date y state. Son 9 controles sin nombre (P7, P16). Propuesta: `for="searchTitle"`, etc.
+- [CRITICAL] l.364-366, 370-372: los switches «grant» y «show expired» tienen `for="grant"`/`for="expired"`, pero sus ids son `searchGrant`/`searchExpired` (P16).
+- [CRITICAL] l.353-359: los checkboxes de idioma no tienen `id`, y cada `<label for="language">` apunta a un id inexistente. «Developer language» es un `label` sin control (P7). Propuesta: `id string:searchLanguage-${repeat/lang/index}` y el `for` a juego. Para el grupo, `<fieldset>`/`<legend class="form-label">` o `role="group"` + `aria-labelledby`.
+- [CRITICAL] l.127-130, 937-940: el botón de información de la solicitud es un `<a>` sin `href` con `data-bs-toggle="modal"`. No se puede enfocar ni usar con teclado, y no tiene nombre (P10). Propuesta: `<button type="button">` con `<i aria-hidden="true">` y un `<span class="visually-hidden">` traducido.
+- [CRITICAL] **(a verificar)** l.383-386: en las píldoras de palabras clave (`btn-check` + `btn-outline-secondary bg-light`), el `!important` de `bg-light` anula el fondo de `:checked`. Una píldora marcada queda con texto blanco sobre #f8f9fa (≈1,1:1). En los botones de l.404 y l.408 pasa lo mismo con hover y active (P17). Propuesta: quitar `bg-light` o añadir una regla `:checked`/`:hover` en `_market.scss`.
+- [SERIOUS] l.118-121, 515-518, 928-931: el enlace de editar solo tiene icono y no tiene nombre; el `i18n:attributes="alt edit"` no tiene efecto. Propuesta: icono con `aria-hidden` + `<span class="visually-hidden">` («Edita» y el título de la oferta).
+- [MODERATE] l.383-385: el `id` de cada palabra clave es el texto de la palabra. Con espacios, el id no es válido y puede chocar con ids de Plone (P8). Propuesta: `id string:searchKey-${repeat/key/index}`.
+- [MODERATE] l.377-378: «Keywords» es un `label for="keys"` sin control. Propuesta: `<fieldset>`/`<legend>` o `role="group"` + `aria-labelledby`.
+- [MODERATE] l.216-221: el toggle «Mostra/Amaga cercador» es un `<a href="#collapseCercador" role="button">` (P10). Propuesta: `<button type="button">`.
+- [MODERATE] l.38-46: los botones «Español» y «English» no tienen `lang` (3.1.2) ni indican cuál es el activo. Propuesta: `lang` en cada botón y `aria-pressed="true"` en el activo.
+- [MODERATE] **(a verificar)** l.132-133, 942-943: el id `modal${UID}` se repite si la misma solicitud sale en «Your application» y en la tabla de la oferta (P8). Propuesta: prefijo distinto en cada tabla.
+- [MINOR]
+  - `<i class="bi …">` sin `aria-hidden` en l.17, 26, 120, 129, 400, 428, 517, 558, 930 y 939 (P6).
+  - `aria-label="Close"` sin i18n en l.20, 29, 140, 565 y 950.
+  - «Error» e «Info» fijos en l.18, 27 y 559 (P13).
+- [MINOR] l.238-241: «Loading...» sin i18n y con `sr-only` (de FontAwesome) en lugar de `visually-hidden`. El contenedor `d-none` probablemente impide que el spinner se vea **(a verificar)**.
+- [MINOR] l.89-90, 900-901: el botón de estado sin transiciones lleva la clase `disabled` pero no el atributo `disabled`. Propuesta: añadir el atributo.
+- [MINOR] l.94-95, 526-527, 905-906: el desplegable de cambio de estado se llama solo como el estado actual. Propuesta: prefijo oculto «Canvia l'estat. Estat actual:».
+- [MINOR] l.67, 870: `<th>` vacío en la columna de acciones. Propuesta: `<span class="visually-hidden">Accions</span>`.
+- [MINOR] **(a verificar)** l.83, 894: `<td class="d-flex">` puede perder la semántica de celda. Propuesta: un `div.d-flex` dentro del `td`.
+- [MINOR] l.448-488: `<p>` y `<div>` dentro del `<button>` del acordeón (HTML inválido). Además, el nombre del botón incluye título, profesor, codirector y badges. Propuesta: `span.d-block`.
+- [MINOR] l.507-509 y 1018-1020: dos «Request the offer» por oferta, sin el título de la oferta (P4). Propuesta: texto oculto con el título y valorar dejar uno solo.
+- [MINOR] l.834, 841: fechas sin `<time datetime>` (P12).
+- [MINOR] l.210: atributo `condition=` sin `tal:`, que sale en el HTML.
+- [INFO] l.434-442: el bloque «Desplega tot» tiene `tal:condition="False"` (código muerto). Si se reactiva, tiene que ser un `<button>`.
+
+**content/market/market.js**
+- [MINOR] l.83-87: impide desmarcar el último idioma sin decir nada. Propuesta: indicarlo en la leyenda del grupo.
+- [MINOR] **(a verificar)** l.93-104: con `?offer=…&open=Y` se abre el acordeón con un scroll animado de 1 s (sin `prefers-reduced-motion`), y el foco se queda al principio de la página. Propuesta: `focus()` en el botón del acordeón y sin animación cuando el usuario pide movimiento reducido.
+
+**theme/scss/_market.scss** (y los compilados)
+- [CRITICAL] l.73: el texto de error de los widgets de profesor y codirector es `#FF0000` sobre blanco, 4,0:1. Propuesta: `#b02a37` (≈6,5:1).
+- [MINOR] l.25-27, 41-47: chevron en `::after` con un glifo de icono. Propuesta: `content: "\f282" / "";`.
+
+#### Formularios de edición (`widgets/`)
+
+**widgets/teacher/** (`text_input_teacher.pt`, `teacher.js`, `teacher-if-teacher.js`)
+- [CRITICAL] teacher.js l.37-39, teacher-if-teacher.js l.33-35: el botón «añadir» de cada resultado es un `<a>` sin `href` con `onclick`, sin nombre (`alt='add'` no es válido en `<a>`). Como el campo es `readonly` (pt l.6), **no se puede elegir profesor con teclado** (P10, P18). Propuesta: `<button type="button">` con icono `aria-hidden` y texto oculto «Afegeix <nom>».
+- [CRITICAL] pt l.55-57: el input de búsqueda del modal solo tiene placeholder (P7). Propuesta: `<label>` `visually-hidden`.
+- [MODERATE] pt l.42: `aria-labelledby="loginModalLabel"` apunta a un id inexistente (P19). Propuesta: id en el `h2` de l.48.
+- [MODERATE] js l.28-46, 50 + pt l.65-71: resultados, «No results found» y error aparecen sin anunciarse (P11), y el error no está asociado al input. Propuesta: `role="status"` + `aria-invalid`/`aria-describedby`.
+- [MODERATE] **(a verificar)** pt l.55-61: Intro en el campo de búsqueda envía el formulario de edición en lugar de buscar. Propuesta: interceptar Intro.
+- [MINOR] pt l.41-42: `data-bs-keyboard="false"`, así que Escape no cierra el modal (P19). Además, l.49: «Close» sin i18n.
+- [MINOR] pt l.73-83: tabla de resultados:
+  - `<thead>` sin `<tr>`;
+  - `th` de acciones vacío;
+  - fila vacía visible antes de buscar;
+  - `scope` en un `<td>` (js l.36).
+- [MINOR] pt l.6, 55: `autocomplete="no"` no es válido; debe ser `off`.
+
+**widgets/codirector/** (`text_input_codirector.pt`, `codirector.js`): los mismos hallazgos que teacher.
+- [CRITICAL] js l.73-75: enlace «añadir» sin `href` ni nombre.
+- [CRITICAL] pt l.53-55: input sin label.
+- [MODERATE] pt l.43: `loginModalLabel`.
+- [MODERATE] js l.64-86 + pt l.61-67: resultados y error sin aviso.
+- [MODERATE] **(a verificar)** Intro envía el formulario.
+- [MINOR] pt l.42-43, 49: Escape desactivado y «Close» sin i18n.
+- [MINOR] pt l.69-80: los mismos problemas de la tabla de resultados que en teacher.
+- [MINOR] `autocomplete="no"`.
+
+#### Administración (`browser/`, admin)
+
+**browser/views_templates/tfemarket_utils_stats.pt + .js**
+- [CRITICAL, admin] pt l.56-61, 69-75 + js l.3-21: las celdas `.redirect` solo funcionan con clic. Con varios mercados abren un diálogo de jQuery UI (que probablemente no está cargado, **a verificar**) con `<span>` clicables. Propuesta: un `<a href>` en cada celda.
+- [MINOR, admin] js l.8, 19: `window.open` sin aviso (P5). Además, `th` sin `scope`.
+- [INFO, admin] DataTables 1.13.2 desde un CDN externo (a verificar).
+
+**browser/views_templates/tfemarket_utils_copy_offer.pt**: [CRITICAL, admin] l.35-36: `<label>` sin `for`; el select (Select2) se queda sin nombre. l.45-46: el checkbox de confirmación tiene un `<span class="form-check-label">` en lugar de `<label for>` (P7).
+
+**browser/views_templates/tfemarket_utils_rename_offer.pt**: [CRITICAL, admin] labels sin `for` (l.35-36, 52/56, 58-59) y checkbox con `span` (l.61-62). [MINOR, admin] ayuda sin `aria-describedby`; `style="width: 100"` no es válido.
+
+**browser/views_templates/tfemarket_utils_delete_offer.pt**: [CRITICAL, admin] label sin `for` (l.35/39) y checkbox con `span` (l.55-56). [MINOR, admin] ayuda sin `aria-describedby`.
+
+**browser/views_templates/tfemarket_utils_download_csv.pt**: [CRITICAL, admin] l.36-37: label sin `for` y select sin `id`.
+
+**browser/views_templates/tfemarket_utils_fix_owner_application.pt**: [CRITICAL, admin] labels sin `for` (l.35-36, 45-46) y checkbox con `span` (l.48-49).
+
+**browser/views_templates/tfemarket_utils_request_offer.pt**: [CRITICAL, admin] labels sin `for` y checkbox con `span`. [MINOR, admin] l.34: `form target="_blank"` sin aviso (P5). [INFO, admin] l.57-58: enlace a `@@tfemarket_utils_fix_owner_application`, pero la vista se llama `tfemarket-utils-fix-owner-application` (enlace roto, a verificar).
+
+**browser/views_templates/reset_offers_counter.pt**: [SERIOUS, admin] l.15: sin `h1` (P20).
+
+**browser/helpers_templates/import_titulacions.pt**: [SERIOUS, admin] sin `h1` (P20). [CRITICAL, admin] l.24-25: input file sin `id` y con un label sin `for`.
+
+**browser/helpers_templates/import_ofertes.pt**: [SERIOUS, admin] sin `h1`. [CRITICAL, admin] labels sin `for` ni `id` (l.24-25, 36-37) y checkbox con `span` (l.33-34). [MINOR, admin] l.31: «El fitxer té capçaleres?» sin i18n.
+
+**browser/views_templates/tfemarket_utils.pt**: [MINOR, admin] iconos sin `aria-hidden` (P6).
+
+**Todos los utils**: [MINOR, admin] los campos obligatorios solo llevan `required`, sin indicación visible (3.3.2).
+
+**Sin incidencias:**
+- `content/offer/offer.pt` y `content/application/application.pt`: solo redirigen al mercado.
+- `widgets/student/` y `widgets/modality/`.
+- La parte de `codirector.js` que muestra u oculta campos según el tipo (no es un cambio de contexto).
+- `theme/scss/theme.scss`.
+- No hay `outline: none` en el paquete.
 
 ## 4. Limitaciones y temas fuera de los paquetes
 
@@ -780,3 +1026,83 @@ Solo marcado, sin cambios de aspecto ni de comportamiento con ratón:
 - HTML: solo cambian las líneas esperadas.
 - DOM: ids repetidos de 10 a 2 (quedan `element-actual`/`value-actual` del packet) y `aria-labelledby` rotos de 39 a 5 (quedan `title`, bug de `icons.tag` de Plone, §4, y `blip`, externo). Dos portlets de banners en Prueba 02 mantienen el margen entre ellos. La tabla recibe el foco con Tab y muestra el contorno.
 - `grid_events_view` sobre una carpeta da 500 ya antes del cambio (fallo previo, sin relación).
+
+### 7.14 genweb6.serveistic y genweb6.tfemarket: CRITICAL, SERIOUS y fáciles (2026-12-01)
+
+**serveistic**
+- `_homepage.scss`:
+  - el h1 del cercador pasa de `display:none` a oculto accesible (técnica `visually-hidden`);
+  - el recuento de los filtros pasa de `--bs-gray-500` a `#5c636a` (de 2,07:1 a 6,09:1);
+  - `.faceted-results-heading` mantiene el aspecto del antiguo `<p><strong>`.
+- `_hero.scss`: `:focus-within` junto a `:hover` en `#portal-serveinav > li.has_subtree`. Con teclado, el submenú se abre al llegar al enlace padre y el tabulador entra en él; al salir, se cierra.
+- Titulares:
+  - populares y resultados, `p.h5` → `h3.h5`;
+  - «Resultats», `<p><strong>` → `h2.faceted-results-heading`;
+  - indicadores, `role="heading"` + `aria-level` (2/3 en la vista y 3/4 en el portlet, con `in_portlet`), para no cambiar el aspecto.
+- Imágenes decorativas (`alt=""` + `aria-hidden`; se mantiene el `title`): populares, `preview-item.pt`, `views.py` (`image_scale.tag(..., alt="", aria-hidden)`) y el hero.
+- Filtros:
+  - `role="group"` + `aria-labelledby` al legend en el widget de checkboxes;
+  - legends de texto y autocomplete `d-none` → `visually-hidden`;
+  - fuera `id="cercadorServeistic"`;
+  - chevron con `aria-hidden`.
+- `indicador.pt`:
+  - ids `${indicador}-${categoria}-header`;
+  - `<p>` → `<span>` en el botón;
+  - `role="region"`;
+  - icono con `aria-hidden`;
+  - `datetime` ISO (`date_modified_iso` en `data_access/indicadors.py`);
+  - dominio `genweb6.serveistic` y msgids nuevos (`updated_on`, `update_frequency`, `updated_now`, avisos de vacío) en ca/es/en.
+- `notificacio.pt`: `datetime` ISO (`data_iso` en `data_access/notificacio.py`) y dominio del paquete.
+- Portlets:
+  - `h2` sin `i18n:domain="genweb"`;
+  - `bannersportlet` sin `id="baners"` ni `aria-labelledby` roto;
+  - `icon-cog` con `aria-hidden`.
+
+**tfemarket**
+- `market.pt`:
+  - los 11 `label for` apuntan al `id` real;
+  - idiomas y palabras clave con `role="group"` + `aria-labelledby` e ids con índice (`searchLanguage-N`, `searchKey-N`);
+  - editar con texto oculto (msgid `edit`);
+  - información de la solicitud, `<a>` sin `href` → `<button>` con nombre (msgid `application_info`);
+  - toggle del buscador, `<a role=button>` → `<button>`;
+  - iconos con `aria-hidden`;
+  - «Close» traducido;
+  - `sr-only` → `visually-hidden`;
+  - `disabled` real en el estado sin transiciones;
+  - `lang` en los botones de idioma;
+  - `th` de acciones con texto oculto;
+  - fuera el atributo suelto `condition=` (sin cambiar qué se pinta).
+- `_market.scss`:
+  - error de los widgets `#FF0000` → `#b02a37` (de 4,0:1 a 6,5:1);
+  - texto de las píldoras sin marcar y de los botones outline con `bg-light` → `#5c636a` (de 4,45:1 a 5,7:1).
+- Widgets de profesor y codirector:
+  - «añadir», `<a onclick>` sin `href` → `<button>` con nombre («Afegeix <nom>»), así que ya se puede elegir con teclado;
+  - label oculto en el buscador;
+  - `aria-labelledby` del modal al `h2`;
+  - `aria-describedby` al error;
+  - `autocomplete="off"`;
+  - `thead` con `tr`;
+  - sin `scope` en `td`.
+- Utilidades (admin):
+  - `for`/`id` en todos los labels;
+  - confirmaciones como `<label for>` (con `d-inline` para que se vean igual);
+  - ayudas con `aria-describedby`;
+  - h1 en `import_titulacions`, `import_ofertes` y `reset_offers_counter` (cambio visible);
+  - `scope` en la tabla de estadísticas;
+  - celdas clicables enfocables (`role="link"`, Intro/Espacio) por JS;
+  - iconos de `tfemarket_utils` con `aria-hidden`.
+- `.po` ca: corregido un `\'` en la línea 822 que ya hacía fallar `msgfmt -c`.
+
+**Verificación (instancia local, stash/pop):**
+- 28 plantillas compilan, `msgfmt -c` correcto, `node --check` correcto en los JS.
+- Comprobaciones funcionales: 8/35 en la base y 33/35 con los cambios. Los dos KO restantes no vienen de los cambios:
+  - el modal de información, que la prueba automática no abre con Intro porque el botón está dentro de un acordeón cerrado (abierto, funciona y el foco vuelve con Escape);
+  - el fallo previo de `.dialog()` en estadísticas.
+- Capturas a 1440 y 393 px de 23 páginas: serveistic, idénticas; tfemarket, idénticas salvo lo esperado (gris de las píldoras y h1 nuevos de las tres utilidades).
+
+### 7.15 Botón de pausa del carrusel múltiple (2026-12-01)
+
+`_carousel.scss` (`.template-multiple-carousel .carousel-control-pause`):
+- caja de 32×32 px con fondo blanco, borde y icono azul UPC; en hover, fondo azul con icono blanco;
+- en el margen izquierdo del `.carousel-inner` (las flechas van centradas en vertical), así que no tapa ninguna imagen.
+- **Probado con teclado:** Intro y Espacio alternan pausa y reproducción, con su icono y su nombre, y el foco se ve.
