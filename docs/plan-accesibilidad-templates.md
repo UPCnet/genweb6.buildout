@@ -164,17 +164,13 @@ Rutas relativas a `src/genweb6/core/` (core), `src/genweb6/upc/` (upc) y `src/ge
 #### Cabecera y pie
 
 **browser/viewlets_templates/header/header.pt**
-- [MODERATE] l.147: `aria-labelledby="gwMobileNavbarLabel"` apunta a un id inexistente. Propuesta: poner el id en el `<p class="h5">Menú</p>` de l.151.
-- [MODERATE] l.131/133: `<div role="navigation">` envuelve un `<nav>`, dos landmarks anidados. Propuesta: quitar el role del div.
 - [MINOR] l.16-27, 42-53: `title` del logo duplicado. (El aviso de `_blank` ya está hecho, §7.5.)
 - [MINOR] l.83-91: acciones de usuario sin icono quedan visualmente vacías (a verificar).
 
 **browser/macros/searchBox.pt**
-- [MODERATE] l.39: `id="searchbox_currentfolder_only"` fijo, y la macro se usa dos veces (escritorio y móvil). Propuesta: sufijo `${search_id}`.
 - [MODERATE] l.67: livesearch sin `aria-live`, y el input sin `role="combobox"`/`aria-expanded`/`aria-controls` (4.1.3). Propuesta: como mínimo, anunciar el número de resultados.
 
 **browser/viewlets_templates/header/cintillo.pt**
-- [MODERATE] l.4: `role="alert"` en un aviso estático que se repite en cada página. Propuesta: quitarlo, o `role="region"` + `aria-labelledby`.
 - [MINOR] l.7: icono sin `aria-hidden`. l.4: los colores vienen de configuración, contraste no garantizado. Propuesta: validar en el control panel.
 
 **browser/macros/hero.pt**
@@ -214,17 +210,13 @@ Rutas relativas a `src/genweb6/core/` (core), `src/genweb6/upc/` (upc) y `src/ge
 - [MINOR] l.32: fecha en un `div`. Propuesta: `<time>`.
 
 **browser/views_templates/grid_events.pt y grid_future_events.pt**
-- [MODERATE] grid_events l.32-37: `<svg>` sin `aria-hidden="true" focusable="false"` (grid_future_events ya lo tiene).
 - [MODERATE] l.48-52 + theme `_grid_events_view.scss:33`: la cara trasera de la tarjeta (lugar y descripción) solo se ve con `:hover`, nunca con teclado (2.1.1, 1.4.13). Propuesta: aplicar el mismo `transform` con `:focus-visible`/`:focus-within`.
 - [MINOR] l.51: "Mes informacio" sin acentos, en el dominio `base`, y alarga el nombre del enlace.
 
 **browser/views_templates/blank_template.pt**: [MODERATE] l.35: `<article id="portal-column-content">` sin landmark `main`. Propuesta: `<main>`.
 **browser/views_templates/netejar_metadades.pt**
 - [MODERATE] l.90-91, 156, 167: estado "Carregant/Netejant" solo visual y textos JS sin i18n. Propuesta: región `aria-live`; spinner `alt=""` + `aria-hidden`.
-- [MINOR] l.103: iframe oculto sin `title` (`aria-hidden="true"`).
 
-**browser/views_templates/password_reset.pt**: [MODERATE] l.64-69: falta `autocomplete="username"` (o `email` + `type="email"` si se usa el email como login) (1.3.5).
-**browser/views_templates/portlet_events_view.pt**: [MINOR] l.14: `icon-calendar` sin `aria-hidden`; l.28, 39: `rel="tooltip"` no es válido en `<abbr>`.
 **browser/views_templates/genweb_get_dxdocument_text_complete_style.pt**: [MINOR] l.14-20: el `<article>` se cierra antes del contenido; hereda leadimage.
 **browser/views_templates/genweb_get_dxdocument_text_style.pt**: [MINOR] l.10: página sin h1 (a verificar si es un fragmento embebido).
 **browser/views_templates/JSON_template.pt** (admin): [CRITICAL, admin] input file sin label; "Import personal" es un `div` en vez de titular.
@@ -257,7 +249,6 @@ Sin incidencias en browser/: `content/leadimage.pt` (hereda la macro), `footer/l
 - [MINOR] iconos de mimetype sin `aria-hidden`; "Download" genérico (P4).
 
 **plone.app.contenttypes.browser.templates.image.pt**
-- [MODERATE] l.42-53: las etiquetas "Type/Dimension/File size" con `d-none` (P9), así que se anuncian `tag_alt` en inglés. Propuesta: `visually-hidden`.
 - [MINOR] `on-error` "Image cannot be displayed" sin i18n; "Download" genérico.
 
 **plone.app.contenttypes.browser.templates.image_view_fullscreen.pt**: [MINOR] imagen con alt=title dentro del enlace "Back to site"; página sin `main` ni h1.
@@ -267,7 +258,6 @@ Sin incidencias en browser/: `content/leadimage.pt` (hereda la macro), `footer/l
 
 
 **plone.app.contenttypes.browser.templates.listing_tabular.pt**
-- [MODERATE] l.23: `div.table-responsive` con scroll horizontal, sin `tabindex="0"` ni nombre (regla obligatoria 2.1). Propuesta: `tabindex="0" role="region" aria-label` (i18n).
 - [MODERATE] l.39 vs 108: `<th>` Image condicional pero `<td>` siempre presente; las filas tienen una celda de más.
 - [MODERATE] l.109-111 (core): `<a>` sin `href` (se pierde al sustituir el img) con alt=título. Propuesta: `href` + `aria-hidden`/`tabindex=-1` y `alt=''`, o sin enlace.
 - [MINOR] `<th>` vacío en la columna de icono; iconos sin `aria-hidden`; `summary` → `caption`; `title=item_type`.
@@ -275,17 +265,14 @@ Sin incidencias en browser/: `content/leadimage.pt` (hereda la macro), `footer/l
 **plone.app.event.browser.event_listing.pt**
 - [MINOR] l.115-133: `ul.hiddenStructure` hace leer las fechas ISO. Propuesta: `aria-hidden="true"` o `<meta itemprop>`.
 
-**plone.app.layout.viewlets.keywords.pt**: [MINOR] l.8-10: el titular "Keywords" es un `<header class="d-none">`. Propuesta: `<h2 class="visually-hidden">`.
 
 **plone.app.multilingual.browser.templates.dexterity_edit.pt**
-- [MODERATE] l.7-8 (core): `lang="en"` fijo en el contenedor raíz. Propuesta: quitarlo.
 - [MODERATE] l.59-66: botones de idioma activos solo con la clase (`aria-pressed`); sin `type="button"` (a verificar si están dentro de un form).
 - [MODERATE] l.70-74: `#frame-content` recargado por AJAX sin `aria-live`; `babel_helper.js` elimina los `<legend>` (a verificar el impacto).
 - [MINOR] "Loading..." sin i18n; `role="status"` dentro de un `display:none`.
 
 **plone.app.multilingual.browser.templates.modify_translations.pt**: [MINOR] `summary` en inglés; en móvil el texto del enlace es `d-none` (→ `visually-hidden`).
 
-**plone.app.portlets.browser.templates.column.pt**: [MINOR] `icon-cog` sin `aria-hidden`.
 **plone.app.portlets.portlets.recent.pt**: [MODERATE] l.41-42: thumbnail dentro del enlace con alt=title, título duplicado (P1). [MINOR] SVG sin `aria-hidden`; `title=Description`.
 **plone.app.portlets.portlets.rss.pt**: [MINOR] `title` redundante.
 
@@ -330,9 +317,9 @@ Sin incidencias: `login.pt` (macro), `syndication RSS/rss.xml` (XML), `TMP…alt
 **portlets/navigation/navigation.pt**: [MINOR] `<nav>` sin `aria-labelledby` al h2 (id único por portlet); `title` redundante.
 **portlets/navigation/navigation_recurse.pt**: [MODERATE] l.47: `image_scale.tag` sin `alt=''`/`title=None` (P1). [MINOR] ítem actual sin `aria-current="page"`; SVG sin `aria-hidden`; `title` redundante.
 **portlets/static/static.pt**: [MINOR] cabecera y pie enlazan al mismo destino; el HTML de editor puede romper la jerarquía (a verificar).
-**portlets/banners/banners.pt**: [MODERATE] l.6: `aria-labelledby="titol-baners"` apunta a un id inexistente; `id="baners"` fijo (se duplica con dos portlets). [MINOR] `role="complementary"` anidado (a verificar); banners sin `ul/li`.
+**portlets/banners/banners.pt**: [MINOR] `role="complementary"` anidado (a verificar); banners sin `ul/li`.
 **portlets/login/login.pt**: [MINOR] `id="personaltools-login"` puede chocar con el de la cabecera (a verificar); `title` = texto.
-**portlets/new_existing_content/new_existing_content.pt**: [MINOR] icono sin `aria-hidden`; "Error:" sin i18n; HTML externo inyectado (a verificar según la fuente).
+**portlets/new_existing_content/new_existing_content.pt**: [MINOR] "Error:" sin i18n; HTML externo inyectado (a verificar según la fuente).
 **portlets/manage_portlets/templates/managehomeportlets.pt y managesubhome.pt** (gestión): [MINOR] iconos sin `aria-hidden`; h3 "Columna N" sin i18n; `<section id="content">` puede chocar con Plone.
 **portlets/manage_portlets/templates/manage-contextual.pt**, **manage_portlets_fallback_*.pt**: [MINOR] iconos sin `aria-hidden`; guion separador suelto.
 
@@ -364,7 +351,7 @@ Sin incidencias propias (solo componen macros): las vistas `img_*`, `carousel.pt
 - [MINOR] `<nav>` envolviendo el `tablist` (→ `<div>`); h4 en el aviso de editores; iconos.
 - Correcto: `button` + `aria-expanded`/`aria-controls`, `region`, `tab`/`tabpanel`/`aria-selected`.
 
-**content/existing_content/existing_content.pt**: [MINOR] icono sin `aria-hidden`; "Error:" sin i18n.
+**content/existing_content/existing_content.pt**: [MINOR] "Error:" sin i18n.
 **cas/login_preview.pt** (control panel): [MINOR] `label for` a un id inexistente; `<a href="#">` con un `h3` vacío que rellena el JS (→ `div`).
 
 Sin incidencias: `widgets/fieldset`, `widgets/read_only`, `controlpanels/widgets/*_js.pt`, `content/*/js.pt`, `content/banner/banner.pt` (macro), `content/document_image/document_image.pt`, `tiles/destacats/quatre_destacats_esdeveniments`.
@@ -381,18 +368,17 @@ Sin incidencias: `widgets/fieldset`, `widgets/read_only`, `controlpanels/widgets
 **portlets/upcnews/upcnews.pt**: [MINOR] `title=summary`.
 
 **browser/viewlets_templates/footer/footer_contact.pt**
-- [MODERATE] l.9: `role="contentinfo"` dentro del `<footer>`: dos contentinfo (a verificar con `index.html`). Propuesta: quitar el role.
 - [MODERATE] l.95-112: redes sociales solo icono, con nombre vía `title`, `alt` en `<a>` (inválido) e `<i>` sin `aria-hidden`. Propuesta: span `visually-hidden` con el nombre de la red. (El aviso de ventana nueva ya está hecho, §7.5.)
 - [MINOR] l.20, 28: el `title` del iframe es solo la dirección (→ "Mapa: …" con i18n).
 
 **content/packet/templates/configure.pt**
 - [MODERATE] l.86-87: `id="value-actual"`/`"element-actual"` dentro de `tal:repeat` (duplicados; el JS solo lee el primero).
-- [MINOR] `aria-label="Close"` sin i18n; l.16: el img dice "(obriu en una finestra nova)" pero el enlace no tiene `_blank`.
+- [MINOR] l.16: el img dice "(obriu en una finestra nova)" pero el enlace no tiene `_blank`.
 
 **content/packet/templates/view.pt**: [MINOR] `use-macro batch_macros/navigation` fuera de slot (código muerto).
 **browser/add_genweb_upc/add.pt** (admin): [MINOR] ayudas sin `aria-describedby`.
 **browser/utils/templates/utils.pt** (interna): [MINOR] h5 bajo h2; textos sin i18n; `formtarget="_blank"`.
-**browser/viewlets_templates/content/send_event.pt**: [MINOR] `aria-label="Close"` sin `i18n:attributes`; l.4, 12: `role="alert"` sobre un aviso estático renderizado en el servidor.
+**browser/viewlets_templates/content/send_event.pt**: [MINOR] l.4, 12: `role="alert"` sobre un aviso estático renderizado en el servidor.
 
 Sin incidencias: `contact_feedback.pt`, `views_templates/html.pt`.
 
@@ -767,3 +753,30 @@ Repartido en cuatro bloques sin ficheros en común (plantillas de vistas, overri
 - La cerca de Plone sigue filtrando en cada cambio de los checkboxes y radios de «Filtra els resultats». Es el patrón `pat-search` de Plone (`plone.staticresources`) y no se puede cambiar desde Genweb.
 - No se han podido ver en el navegador los tiles (destacats, vídeo, formulario), el calendario del portlet `_calendar` ni la home con hero sin título, porque este sitio no los tiene.
 - La altura del cintillo no se tiene en cuenta en `scroll-padding-top`: haría falta medirla por JS (`--gw-sticky-header-height`).
+
+### 7.13 MODERATE y MINOR sin impacto visual (2026-12-01)
+
+Solo marcado, sin cambios de aspecto ni de comportamiento con ratón:
+
+- `header.pt`: `id="gwMobileNavbarLabel"` en el «Menú» del offcanvas (el `aria-labelledby` ya no está roto) y fuera el `role="navigation"` del div que envuelve el `<nav>` móvil.
+- `searchBox.pt`: `id` del checkbox oculto con sufijo `${search_id}` (escritorio y móvil ya no lo repiten).
+- `cintillo.pt`: fuera `role="alert"`.
+- `grid_events.pt`: svg con `aria-hidden="true" focusable="false"`.
+- `portlets/banners`: sin `id="baners"` fijo; el `h2` lleva `id="baners-titol-<token>"` y el `aria-labelledby` solo se pone si hay título. `_banners.scss` pasa de `#baners` a `.portlet-baners` (mismo margen entre portlets seguidos).
+- `dexterity_edit.pt`: fuera `lang="en"` / `xml:lang="en"`.
+- `image.pt`: etiquetas Type/Dimension/File size de `d-none` a `visually-hidden`.
+- `keywords.pt`: `<header class="d-none">` → `<h2 class="visually-hidden">`.
+- `footer_contact.pt` (upc): fuera `role="contentinfo"`.
+- `aria-hidden="true"` en iconos: `banner.pt`, `news_events_listing.pt` (el `span.fa-stack` entero, que incluía el número del día), `existing_content`, `new_existing_content`, `column.pt`, `manage_portlets_fallback_*`, `manage-contextual`, `managehomeportlets`, `managesubhome`, `portlet_events_view`.
+- `aria-label="Close"` con `i18n:attributes="aria-label label_close"` en `send_event.pt` y packet `configure.pt` (upc).
+- `netejar_metadades.pt`: iframe de descarga con `aria-hidden="true" tabindex="-1"`.
+- `portlet_events_view.pt`: fuera `rel="tooltip"`/`data-placement` de los `<abbr>` (ningún JS los usaba).
+- `password_reset.pt`: `autocomplete="username"`.
+- `listing_tabular.pt`: `div.table-responsive` con `tabindex="0" role="region" aria-labelledby` a un span oculto (msgid nuevo `label_listing_tabular`, «Llistat de continguts»).
+
+**Verificación (instancia local, stash/pop):**
+- 25 plantillas compilan; `msgfmt -c` correcto en ca/es/en.
+- Capturas a 1440 y 393 px de 20 páginas (anónimo y admin, Prueba 01/02, login, imagen, tabla, cerca, carrusel, gestión de portlets, edición de traducciones, netejar metadades, configuración de paquete, recuperar contraseña): todas idénticas salvo la portada (el carrusel múltiple varía igual entre dos capturas del mismo código) y `mail_password` (el reCAPTCHA sale tras 3 visitas por IP y el contador se reinicia con la instancia).
+- HTML: solo cambian las líneas esperadas.
+- DOM: ids repetidos de 10 a 2 (quedan `element-actual`/`value-actual` del packet) y `aria-labelledby` rotos de 39 a 5 (quedan `title`, bug de `icons.tag` de Plone, §4, y `blip`, externo). Dos portlets de banners en Prueba 02 mantienen el margen entre ellos. La tabla recibe el foco con Tab y muestra el contorno.
+- `grid_events_view` sobre una carpeta da 500 ya antes del cambio (fallo previo, sin relación).

@@ -1,6 +1,6 @@
 # Genweb 6: resumen de las mejoras de accesibilidad
 
-Noviembre de 2026.
+Noviembre y diciembre de 2026.
 
 Este documento explica, sin entrar en detalles técnicos, qué ha cambiado en Genweb para que las webs sean más fáciles de usar por todo el mundo. Las mejoras ayudan sobre todo a tres grupos de personas:
 
@@ -141,10 +141,32 @@ Casi todos los cambios son invisibles para quien usa la web con ratón. Allí do
 
 ---
 
-## 7. Qué queda pendiente
+## 7. Pequeñas correcciones adicionales (diciembre de 2026)
 
-- Los filtros «Filtra els resultats» del cercador de Plone siguen buscando a cada clic. Este comportamiento es del propio Plone y no se puede cambiar desde Genweb.
-- Los puntos menos graves del plan (los marcados como moderados o menores) se harán en una fase siguiente.
-- Algunas partes no se han podido revisar en el navegador porque el web de pruebas no las tiene activas: los tiles, el cintillo y la página de inicio con hero sin título. Conviene revisarlas en un web que las use.
+Ninguna de estas correcciones cambia lo que se ve en pantalla. Solo mejoran lo que oye quien usa un lector de pantalla o corrigen errores del código de la página.
+
+**En todas las páginas**
+- El menú del móvil se anuncia con su nombre («Menú»). Antes apuntaba a un nombre que no existía.
+- El lector de pantalla ya no encuentra dos zonas de navegación una dentro de otra en el menú del móvil, ni dos pies de página (el pie de contacto contaba como un segundo pie).
+- El buscador del escritorio y el del móvil ya no comparten un mismo identificador interno.
+- El cintillo de avisos ya no interrumpe al lector de pantalla en cada página como si fuera una alerta urgente. Se lee en su sitio, como el resto del contenido.
+- Iconos decorativos que el lector leía como texto suelto ahora se ignoran. Están en los banners, el calendario de noticias y eventos (antes leía el número del día), los avisos de error de «contingut existent», la gestión de portlets y la agenda.
+
+**Portlet de banners**
+- Si hay más de un portlet de banners en la misma página, ya no comparten identificador. Cada uno se anuncia con su título; antes apuntaban a un título que no existía.
+
+**Contenidos**
+- *Imagen:* las etiquetas «Tipus», «Dimensions» y «Mida» siguen sin verse, pero ahora el lector de pantalla las lee.
+- *Etiquetas de una noticia o página:* el título oculto «Etiquetes» es ahora un título de verdad, así que se puede saltar a él.
+- *Listado en tabla de una carpeta:* cuando la tabla es más ancha que la pantalla, se puede desplazar con el teclado. Tiene nombre («Llistat de continguts»). *Al llegar con el tabulador se ve el contorno de foco.*
+
+**Formularios y administración**
+- *Edición de traducciones:* la pantalla ya no se marca como si estuviera en inglés, así que el lector la pronuncia en el idioma correcto.
+- *Recuperar la contraseña:* el navegador puede autocompletar el usuario.
+- Los botones de cerrar («Tanca») de los avisos de envío de eventos y de la configuración de paquetes se leen en el idioma del web, no en inglés.
+- *Netejar metadades:* el marco oculto que sirve para la descarga ya no se anuncia ni recibe el foco.
+- *Agenda (vista del portlet):* se ha quitado un atributo no válido de las abreviaturas de los meses.
+
+---
 
 Todos los cambios se han probado en un web de prueba, comparando página a página la versión anterior con la nueva para confirmar que no se ha roto nada.
